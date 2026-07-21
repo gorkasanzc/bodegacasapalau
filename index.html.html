@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mi Bodega</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --burgundy: #4A1023;
+    --wine: #7A1F3D;
+    --parchment: #F3EAD9;
+    --parchment-2: #EADFC8;
+    --gold: #AD8A4E;
+    --ink: #2B2016;
+    --ink-soft: #6b5c4c;
+    --tinto: #6E1423;
+    --blanco: #C9A94A;
+    --rosado: #C97A87;
+    --cava: #C7B36A;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--parchment);
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(122,31,61,0.06), transparent 40%),
+      radial-gradient(circle at 90% 10%, rgba(173,138,78,0.10), transparent 40%);
+    font-family:'Inter', sans-serif;
+    color: var(--ink);
+    min-height:100vh;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 80px;}
+
+  header.top{
+    display:flex; align-items:flex-end; justify-content:space-between; gap:16px;
+    flex-wrap:wrap;
+    border-bottom: 1.5px solid rgba(45,25,20,0.15);
+    padding-bottom:18px; margin-bottom:18px;
+  }
+  .brand-eyebrow{
+    font-size:11px; letter-spacing:0.16em; text-transform:uppercase;
+    color: var(--wine); font-weight:600; margin-bottom:4px;
+  }
+  h1.title{
+    font-family:'Playfair Display', serif;
+    font-weight:700; font-style:italic;
+    font-size:38px; margin:0; color: var(--burgundy);
+    letter-spacing:0.01em;
+  }
+  .stats{display:flex; gap:26px; flex-wrap:wrap;}
+  .stat{text-align:right;}
+  .stat .num{font-family:'Playfair Display', serif; font-size:24px; font-weight:700; color:var(--burgundy); line-height:1;}
+  .stat .lbl{font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); margin-top:3px;}
+
+  nav.tabs{display:flex; gap:6px; margin-bottom:22px;}
+  .tab-btn{
+    border:1.5px solid var(--parchment-2); background:#fff; color:var(--ink-soft);
+    padding:8px 16px; border-radius:8px; font-weight:600; font-size:13px; cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .tab-btn.active{background:var(--burgundy); border-color:var(--burgundy); color:#fff;}
+
+  .toolbar{
+    display:flex; gap:12px; align-items:center; flex-wrap:wrap;
+    margin-bottom:22px;
+  }
+  .search{
+    flex:1; min-width:180px;
+    background:#fff; border:1.5px solid var(--parchment-2);
+    border-radius:8px; padding:10px 14px; font-size:14px; color:var(--ink);
+    font-family:'Inter',sans-serif;
+  }
+  .search:focus{outline:2px solid var(--gold); outline-offset:1px; border-color:transparent;}
+
+  .filter-block{margin-bottom:12px;}
+  .filter-label{
+    font-size:11px; text-transform:uppercase; letter-spacing:0.08em; font-weight:700;
+    color:var(--ink-soft); margin-bottom:6px;
+  }
+  .pill-group{display:flex; gap:6px; flex-wrap:wrap;}
+  .pill{
+    border:1.5px solid var(--parchment-2); background:#fff;
+    padding:7px 13px; border-radius:999px; font-size:12.5px; font-weight:600;
+    cursor:pointer; color:var(--ink-soft); white-space:nowrap;
+  }
+  .pill.active{background:var(--burgundy); border-color:var(--burgundy); color:#fff;}
+  .pill:focus-visible, .btn:focus-visible, .search:focus-visible, select:focus-visible, .tab-btn:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+
+  select.sort{
+    border:1.5px solid var(--parchment-2); background:#fff; border-radius:8px;
+    padding:9px 12px; font-size:13px; color:var(--ink); font-family:'Inter',sans-serif;
+  }
+
+  .btn{
+    background:var(--burgundy); color:#fff; border:none; border-radius:8px;
+    padding:10px 18px; font-weight:600; font-size:14px; cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .btn:hover{background:var(--wine);}
+  .btn.ghost{background:transparent; color:var(--burgundy); border:1.5px solid var(--burgundy);}
+  .btn.ghost:hover{background:rgba(122,31,61,0.06);}
+  .btn.small{padding:6px 12px; font-size:12.5px;}
+  .btn.danger{background:#fff; color:#a12b2b; border:1.5px solid #e0b8b8;}
+  .btn.danger:hover{background:#fbeceb;}
+  .btn.pour{background:#fff; color:var(--gold); border:1.5px solid var(--gold);}
+  .btn.pour:hover{background:#fbf5e8;}
+  .btn:disabled{opacity:0.4; cursor:not-allowed;}
+
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+    gap:18px;
+  }
+
+  .card{
+    background:#fff; border-radius:14px; overflow:hidden;
+    box-shadow:0 1px 3px rgba(43,32,22,0.08), 0 8px 20px -12px rgba(43,32,22,0.18);
+    border:1px solid rgba(43,32,22,0.06);
+    display:flex; flex-direction:column;
+  }
+  .capsule{height:9px; width:100%;}
+  .capsule.Tinto{background:linear-gradient(90deg, var(--tinto), #8a2233);}
+  .capsule.Blanco{background:linear-gradient(90deg, var(--blanco), #ddc06a);}
+  .capsule.Rosado{background:linear-gradient(90deg, var(--rosado), #dba1ac);}
+  .capsule.Cava{background:linear-gradient(90deg, var(--cava), #dccb8e);}
+
+  .card-body{padding:16px 18px 14px; flex:1; display:flex; flex-direction:column; gap:10px;}
+  .card-top{display:flex; justify-content:space-between; gap:10px; align-items:flex-start;}
+  .wine-name{font-family:'Playfair Display', serif; font-weight:700; font-size:18px; color:var(--ink); line-height:1.25;}
+  .wine-bodega{font-size:12.5px; color:var(--ink-soft); margin-top:2px;}
+  .seal{
+    flex-shrink:0; width:42px; height:42px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold), #8a6c34);
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    font-family:'Playfair Display',serif; font-weight:700; font-size:13px;
+    box-shadow:0 2px 4px rgba(0,0,0,0.2);
+  }
+  .meta-row{display:flex; gap:8px; flex-wrap:wrap; font-size:12px;}
+  .tag{
+    background:var(--parchment); color:var(--ink-soft);
+    padding:3px 9px; border-radius:6px; font-weight:600; letter-spacing:0.01em;
+  }
+  .tag.qty{background:var(--burgundy); color:#fff;}
+  .tag.qty.zero{background:#ddd2c2; color:var(--ink-soft);}
+  .price-row{display:flex; justify-content:space-between; font-size:13px; padding-top:6px; border-top:1px dashed rgba(43,32,22,0.15);}
+  .price-row .lbl{color:var(--ink-soft);}
+  .price-row .val{font-weight:700; color:var(--ink);}
+  .notes{font-size:12.5px; color:var(--ink-soft); font-style:italic; line-height:1.4;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
+  .card-actions{display:flex; gap:8px; padding:0 18px 16px; flex-wrap:wrap;}
+
+  .empty{
+    text-align:center; padding:70px 20px; color:var(--ink-soft);
+  }
+  .empty .big{font-family:'Playfair Display', serif; font-style:italic; font-size:22px; color:var(--burgundy); margin-bottom:8px;}
+
+  /* Historial */
+  .hist-list{display:flex; flex-direction:column; gap:10px;}
+  .hist-item{
+    background:#fff; border-radius:12px; padding:14px 18px; display:flex; align-items:center; gap:14px;
+    border:1px solid rgba(43,32,22,0.06); box-shadow:0 1px 3px rgba(43,32,22,0.06);
+  }
+  .hist-item .seal{width:38px; height:38px; font-size:12px;}
+  .hist-main{flex:1; min-width:0;}
+  .hist-name{font-family:'Playfair Display', serif; font-weight:700; font-size:15.5px;}
+  .hist-sub{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+  .hist-date{font-size:12px; color:var(--ink-soft); white-space:nowrap;}
+  .hist-notes{font-size:12px; color:var(--ink-soft); font-style:italic; margin-top:4px;}
+
+  /* Modal */
+  .overlay{
+    position:fixed; inset:0; background:rgba(43,32,22,0.45);
+    display:flex; align-items:center; justify-content:center; padding:20px; z-index:50;
+  }
+  .modal{
+    background:#fdfaf4; border-radius:16px; max-width:520px; width:100%;
+    max-height:88vh; overflow-y:auto; padding:26px 28px 24px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  }
+  .modal.narrow{max-width:420px;}
+  .modal h2{
+    font-family:'Playfair Display', serif; font-style:italic; color:var(--burgundy);
+    margin:0 0 6px; font-size:24px;
+  }
+  .modal .sub{font-size:13px; color:var(--ink-soft); margin-bottom:18px;}
+  .field-group{margin-bottom:16px;}
+  .field-group .section-lbl{
+    font-size:11px; text-transform:uppercase; letter-spacing:0.1em; font-weight:700;
+    color:var(--gold); margin-bottom:8px;
+  }
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
+  label{display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:4px; margin-top:10px;}
+  label:first-child{margin-top:0;}
+  input[type=text], input[type=number], textarea, select.form-select{
+    width:100%; border:1.5px solid var(--parchment-2); border-radius:8px;
+    padding:9px 11px; font-size:14px; font-family:'Inter',sans-serif; color:var(--ink);
+    background:#fff;
+  }
+  input:focus, textarea:focus, select.form-select:focus{outline:2px solid var(--gold); outline-offset:1px; border-color:transparent;}
+  textarea{resize:vertical; min-height:60px;}
+  .modal-actions{display:flex; justify-content:flex-end; gap:10px; margin-top:20px;}
+  .range-row{display:flex; align-items:center; gap:12px;}
+  input[type=range]{flex:1;}
+  .range-val{font-family:'Playfair Display',serif; font-weight:700; color:var(--burgundy); min-width:32px; text-align:right;}
+
+  @media (max-width:520px){
+    .row2, .row3{grid-template-columns:1fr;}
+    h1.title{font-size:30px;}
+    .stats{gap:16px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brand-eyebrow">Colección personal</div>
+      <h1 class="title">Mi Bodega</h1>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="statCount">0</div><div class="lbl">Botellas</div></div>
+      <div class="stat"><div class="num" id="statValue">€0</div><div class="lbl">Valor actual</div></div>
+      <div class="stat"><div class="num" id="statScore">–</div><div class="lbl">Puntuación media</div></div>
+      <div class="stat"><div class="num" id="statConsumed">0</div><div class="lbl">Descorchadas</div></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-view="bodega">Mi Bodega</button>
+    <button class="tab-btn" data-view="historial">Historial</button>
+  </nav>
+
+  <div id="viewBodega">
+    <div class="toolbar">
+      <input class="search" id="searchInput" type="text" placeholder="Buscar por nombre o bodega...">
+      <select class="sort" id="yearFilter">
+        <option value="Todos">Todos los años</option>
+      </select>
+      <select class="sort" id="qtyFilter">
+        <option value="Todos">Todas las cantidades</option>
+        <option value="0">Sin existencias</option>
+        <option value="1-2">1–2 botellas</option>
+        <option value="3-5">3–5 botellas</option>
+        <option value="6+">6 o más botellas</option>
+      </select>
+      <select class="sort" id="sortSelect">
+        <option value="recent">Añadido recientemente</option>
+        <option value="name">Nombre (A-Z)</option>
+        <option value="year">Año (más nuevo)</option>
+        <option value="score">Puntuación (mayor)</option>
+        <option value="price">Valor (mayor)</option>
+        <option value="qty">Cantidad (mayor)</option>
+      </select>
+      <button class="btn" id="addBtn">+ Añadir vino</button>
+    </div>
+    <div class="filter-block">
+      <div class="filter-label">Tipo</div>
+      <div class="pill-group" id="typeFilters"></div>
+    </div>
+    <div class="filter-block">
+      <div class="filter-label">Categoría</div>
+      <div class="pill-group" id="categoryFilters"></div>
+    </div>
+    <div id="gridContainer"></div>
+  </div>
+
+  <div id="viewHistorial" style="display:none;"></div>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+const TYPES = ["Tinto","Blanco","Rosado","Cava"];
+const CATEGORIES = ["Crianza","Reserva","Gran Reserva","Otro"];
+let wines = [];
+let historial = [];
+let activeFilter = "Todos";
+let activeCategoryFilter = "Todos";
+let activeYearFilter = "Todos";
+let editingId = null;
+let pouringId = null;
+let currentView = "bodega";
+let loaded = false;
+
+async function loadData(){
+  try{
+    const res = await window.storage.get('wines', false);
+    wines = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){ wines = []; }
+  try{
+    const res2 = await window.storage.get('historial', false);
+    historial = res2 && res2.value ? JSON.parse(res2.value) : [];
+  }catch(e){ historial = []; }
+  loaded = true;
+  render();
+}
+
+async function saveWines(){
+  try{ await window.storage.set('wines', JSON.stringify(wines), false); }
+  catch(e){ console.error('Error guardando vinos', e); }
+}
+async function saveHistorial(){
+  try{ await window.storage.set('historial', JSON.stringify(historial), false); }
+  catch(e){ console.error('Error guardando historial', e); }
+}
+
+function uid(prefix){ return (prefix||'w') + Date.now() + Math.random().toString(16).slice(2); }
+
+function fmtMoney(n){
+  if(n === null || n === undefined || isNaN(n)) return '—';
+  return '€' + Number(n).toLocaleString('es-ES', {maximumFractionDigits:0});
+}
+function fmtDate(ts){
+  if(!ts) return '';
+  return new Date(ts).toLocaleDateString('es-ES', {day:'2-digit', month:'short', year:'numeric'});
+}
+
+function renderFilters(){
+  const el = document.getElementById('typeFilters');
+  const all = ["Todos", ...TYPES];
+  el.innerHTML = all.map(t =>
+    `<button class="pill ${t===activeFilter?'active':''}" data-type="${t}">${t}</button>`
+  ).join('');
+  el.querySelectorAll('.pill').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ activeFilter = btn.dataset.type; render(); });
+  });
+
+  const elCat = document.getElementById('categoryFilters');
+  const allCats = ["Todos", ...CATEGORIES];
+  elCat.innerHTML = allCats.map(c =>
+    `<button class="pill ${c===activeCategoryFilter?'active':''}" data-cat="${c}">${c}</button>`
+  ).join('');
+  elCat.querySelectorAll('.pill').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ activeCategoryFilter = btn.dataset.cat; render(); });
+  });
+
+  const elYear = document.getElementById('yearFilter');
+  const years = [...new Set(wines.map(w=>w.anio).filter(Boolean))].sort((a,b)=>b-a);
+  elYear.innerHTML = `<option value="Todos">Todos los años</option>` +
+    years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  elYear.value = activeYearFilter;
+}
+
+function getFiltered(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+  const qtyFilterVal = document.getElementById('qtyFilter').value;
+  let list = wines.filter(w=>{
+    const matchesType = activeFilter === "Todos" || w.tipo === activeFilter;
+    const matchesCategory = activeCategoryFilter === "Todos" || w.categoria === activeCategoryFilter;
+    const matchesYear = activeYearFilter === "Todos" || String(w.anio||'') === activeYearFilter;
+    const qty = Number(w.cantidad) || 0;
+    let matchesQty = true;
+    if(qtyFilterVal === '0') matchesQty = qty === 0;
+    else if(qtyFilterVal === '1-2') matchesQty = qty>=1 && qty<=2;
+    else if(qtyFilterVal === '3-5') matchesQty = qty>=3 && qty<=5;
+    else if(qtyFilterVal === '6+') matchesQty = qty>=6;
+    const matchesQ = !q || (w.nombre||'').toLowerCase().includes(q) || (w.bodega||'').toLowerCase().includes(q);
+    return matchesType && matchesCategory && matchesYear && matchesQty && matchesQ;
+  });
+  switch(sort){
+    case 'name': list.sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'')); break;
+    case 'year': list.sort((a,b)=>(b.anio||0)-(a.anio||0)); break;
+    case 'score': list.sort((a,b)=>(b.puntuacion||0)-(a.puntuacion||0)); break;
+    case 'price': list.sort((a,b)=>(b.valorActual||0)-(a.valorActual||0)); break;
+    case 'qty': list.sort((a,b)=>(b.cantidad||0)-(a.cantidad||0)); break;
+    default: list.sort((a,b)=>(b.creado||0)-(a.creado||0));
+  }
+  return list;
+}
+
+function renderStats(){
+  const totalBottles = wines.reduce((s,w)=> s + (Number(w.cantidad)||0), 0);
+  document.getElementById('statCount').textContent = totalBottles;
+  const totalValue = wines.reduce((s,w)=> s + ((Number(w.valorActual)||0) * (Number(w.cantidad)||0)), 0);
+  document.getElementById('statValue').textContent = fmtMoney(totalValue);
+  const scored = wines.filter(w=> w.puntuacion !== null && w.puntuacion !== undefined && w.puntuacion !== '');
+  const avg = scored.length ? (scored.reduce((s,w)=>s+Number(w.puntuacion),0)/scored.length) : null;
+  document.getElementById('statScore').textContent = avg ? avg.toFixed(1) : '–';
+  document.getElementById('statConsumed').textContent = historial.length;
+}
+
+function cardHtml(w){
+  const score = (w.puntuacion !== null && w.puntuacion !== undefined && w.puntuacion !== '') ? Math.round(w.puntuacion) : '–';
+  const qty = Number(w.cantidad) || 0;
+  return `
+  <div class="card">
+    <div class="capsule ${w.tipo}"></div>
+    <div class="card-body">
+      <div class="card-top">
+        <div>
+          <div class="wine-name">${escapeHtml(w.nombre) || 'Sin nombre'}</div>
+          <div class="wine-bodega">${escapeHtml(w.bodega) || 'Bodega desconocida'}</div>
+        </div>
+        <div class="seal">${score}</div>
+      </div>
+      <div class="meta-row">
+        <span class="tag">${w.tipo}</span>
+        ${w.categoria ? `<span class="tag">${escapeHtml(w.categoria)}</span>` : ''}
+        ${w.anio ? `<span class="tag">${w.anio}</span>` : ''}
+        ${w.denominacionOrigen ? `<span class="tag">D.O. ${escapeHtml(w.denominacionOrigen)}</span>` : ''}
+        ${w.pais ? `<span class="tag">${escapeHtml(w.pais)}</span>` : ''}
+        <span class="tag qty ${qty===0?'zero':''}">${qty} ${qty===1?'botella':'botellas'}</span>
+      </div>
+      ${w.notasCata ? `<div class="notes">"${escapeHtml(w.notasCata)}"</div>` : ''}
+      <div class="price-row">
+        <div><span class="lbl">Compra: </span><span class="val">${fmtMoney(w.precioCompra)}</span></div>
+        <div><span class="lbl">Actual: </span><span class="val">${fmtMoney(w.valorActual)}</span></div>
+      </div>
+    </div>
+    <div class="card-actions">
+      <button class="btn pour small" data-pour="${w.id}" ${qty<=0?'disabled':''}>Sacar botella</button>
+      <button class="btn ghost small" data-edit="${w.id}">Editar</button>
+      <button class="btn danger small" data-del="${w.id}">Eliminar</button>
+    </div>
+  </div>`;
+}
+
+function escapeHtml(s){
+  if(!s) return '';
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function render(){
+  renderStats();
+  if(currentView === 'bodega'){
+    document.getElementById('viewBodega').style.display = '';
+    document.getElementById('viewHistorial').style.display = 'none';
+    renderFilters();
+    const container = document.getElementById('gridContainer');
+    if(!loaded){
+      container.innerHTML = `<div class="empty">Cargando tu bodega...</div>`;
+      return;
+    }
+    const filtered = getFiltered();
+    if(filtered.length === 0){
+      container.innerHTML = `<div class="empty"><div class="big">Tu bodega está vacía</div>Añade tu primera botella para empezar tu colección.</div>`;
+      return;
+    }
+    container.innerHTML = `<div class="grid">${filtered.map(cardHtml).join('')}</div>`;
+    container.querySelectorAll('[data-edit]').forEach(btn=>{
+      btn.addEventListener('click', ()=> openModal(btn.dataset.edit));
+    });
+    container.querySelectorAll('[data-del]').forEach(btn=>{
+      btn.addEventListener('click', ()=> deleteWine(btn.dataset.del));
+    });
+    container.querySelectorAll('[data-pour]').forEach(btn=>{
+      btn.addEventListener('click', ()=> openPourModal(btn.dataset.pour));
+    });
+  }else{
+    document.getElementById('viewBodega').style.display = 'none';
+    document.getElementById('viewHistorial').style.display = '';
+    renderHistorial();
+  }
+}
+
+function renderHistorial(){
+  const el = document.getElementById('viewHistorial');
+  if(historial.length === 0){
+    el.innerHTML = `<div class="empty"><div class="big">Aún no has descorchado ninguna botella</div>Cuando saques una botella de la bodega, aparecerá aquí con tu valoración.</div>`;
+    return;
+  }
+  const sorted = [...historial].sort((a,b)=> b.fecha - a.fecha);
+  el.innerHTML = `<div class="hist-list">${sorted.map(h=>`
+    <div class="hist-item">
+      <div class="seal">${h.valoracion ?? '–'}</div>
+      <div class="hist-main">
+        <div class="hist-name">${escapeHtml(h.nombre)}</div>
+        <div class="hist-sub">${escapeHtml(h.bodega)||'Bodega desconocida'} · <span class="tag">${h.tipo}</span>${h.categoria? ' · '+escapeHtml(h.categoria) : ''}${h.anio? ' · '+h.anio : ''}${h.denominacionOrigen? ' · D.O. '+escapeHtml(h.denominacionOrigen) : ''}${h.pais? ' · '+escapeHtml(h.pais) : ''}</div>
+        ${h.notas ? `<div class="hist-notes">"${escapeHtml(h.notas)}"</div>` : ''}
+      </div>
+      <div class="hist-date">${fmtDate(h.fecha)}</div>
+    </div>
+  `).join('')}</div>`;
+}
+
+async function deleteWine(id){
+  if(!confirm('¿Eliminar esta botella de tu bodega?')) return;
+  wines = wines.filter(w=>w.id !== id);
+  await saveWines();
+  render();
+}
+
+function openModal(id){
+  editingId = id || null;
+  const w = id ? wines.find(x=>x.id===id) : {
+    nombre:'', bodega:'', anio:'', tipo:'Tinto', categoria:'Crianza', cantidad:1, precioCompra:'', valorActual:'', notasCata:'', pais:'', denominacionOrigen:'', puntuacion:null
+  };
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+  <div class="overlay" id="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">${id ? 'Editar vino' : 'Añadir vino'}</h2>
+
+      <div class="field-group">
+        <div class="section-lbl">Básicos</div>
+        <label for="f-nombre">Nombre</label>
+        <input type="text" id="f-nombre" value="${escapeHtml(w.nombre)}" placeholder="Ej. Viña Tondonia Reserva">
+        <div class="row2">
+          <div>
+            <label for="f-bodega">Bodega</label>
+            <input type="text" id="f-bodega" value="${escapeHtml(w.bodega)}" placeholder="Ej. R. López de Heredia">
+          </div>
+          <div>
+            <label for="f-anio">Año</label>
+            <input type="number" id="f-anio" value="${w.anio||''}" placeholder="2018">
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label for="f-pais">País de origen</label>
+            <input type="text" id="f-pais" value="${escapeHtml(w.pais)}" placeholder="Ej. España">
+          </div>
+          <div>
+            <label for="f-do">Denominación de origen</label>
+            <input type="text" id="f-do" value="${escapeHtml(w.denominacionOrigen)}" placeholder="Ej. Rioja">
+          </div>
+        </div>
+        <div class="row3">
+          <div>
+            <label for="f-tipo">Tipo</label>
+            <select class="form-select" id="f-tipo">
+              ${TYPES.map(t=>`<option value="${t}" ${w.tipo===t?'selected':''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label for="f-categoria">Categoría</label>
+            <select class="form-select" id="f-categoria">
+              ${CATEGORIES.map(c=>`<option value="${c}" ${w.categoria===c?'selected':''}>${c}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label for="f-cantidad">Cantidad en bodega</label>
+            <input type="number" id="f-cantidad" min="0" value="${w.cantidad ?? 1}">
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="section-lbl">Precio y valor</div>
+        <div class="row2">
+          <div>
+            <label for="f-precio">Precio de compra (€/botella)</label>
+            <input type="number" id="f-precio" value="${w.precioCompra||''}" placeholder="25">
+          </div>
+          <div>
+            <label for="f-valor">Valor actual (€/botella)</label>
+            <input type="number" id="f-valor" value="${w.valorActual||''}" placeholder="30">
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="section-lbl">Notas de cata</div>
+        <label for="f-notas">Notas de cata</label>
+        <textarea id="f-notas" placeholder="Fruta madura, taninos suaves, final largo...">${escapeHtml(w.notasCata)}</textarea>
+        <div class="sub" style="margin:8px 0 0;">La valoración se pide al sacar una botella de la bodega.</div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn ghost" id="cancelBtn">Cancelar</button>
+        <button class="btn" id="saveBtn">${id ? 'Guardar cambios' : 'Añadir a la bodega'}</button>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('cancelBtn').addEventListener('click', closeModal);
+  document.getElementById('overlay').addEventListener('click', (e)=>{
+    if(e.target.id === 'overlay') closeModal();
+  });
+  document.getElementById('saveBtn').addEventListener('click', saveWine);
+  document.getElementById('f-nombre').focus();
+}
+
+function openPourModal(id){
+  pouringId = id;
+  const w = wines.find(x=>x.id===id);
+  if(!w) return;
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+  <div class="overlay" id="overlay">
+    <div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="pourTitle">
+      <h2 id="pourTitle">Sacar botella</h2>
+      <div class="sub">${escapeHtml(w.nombre)}${w.bodega ? ' · '+escapeHtml(w.bodega) : ''}${w.anio ? ' · '+w.anio : ''} — quedarán ${Math.max((Number(w.cantidad)||1)-1,0)} botella(s) en la bodega.</div>
+
+      <label for="p-valoracion">¿Qué valoración le das a esta botella?</label>
+      <div class="range-row">
+        <input type="range" id="p-valoracion" min="0" max="100" value="${w.puntuacion ?? 85}">
+        <div class="range-val" id="p-valoracion-val">${w.puntuacion ?? 85}</div>
+      </div>
+
+      <label for="p-notas">Notas de esta cata (opcional)</label>
+      <textarea id="p-notas" placeholder="¿Cómo estaba esta vez?"></textarea>
+
+      <div class="modal-actions">
+        <button class="btn ghost" id="cancelPourBtn">Cancelar</button>
+        <button class="btn" id="confirmPourBtn">Confirmar</button>
+      </div>
+    </div>
+  </div>`;
+  const range = document.getElementById('p-valoracion');
+  range.addEventListener('input', ()=>{
+    document.getElementById('p-valoracion-val').textContent = range.value;
+  });
+  document.getElementById('cancelPourBtn').addEventListener('click', closeModal);
+  document.getElementById('overlay').addEventListener('click', (e)=>{
+    if(e.target.id === 'overlay') closeModal();
+  });
+  document.getElementById('confirmPourBtn').addEventListener('click', confirmPour);
+}
+
+async function confirmPour(){
+  const w = wines.find(x=>x.id===pouringId);
+  if(!w) return closeModal();
+  const valoracion = Number(document.getElementById('p-valoracion').value);
+  const notas = document.getElementById('p-notas').value.trim();
+
+  w.cantidad = Math.max((Number(w.cantidad)||1) - 1, 0);
+  w.puntuacion = valoracion;
+
+  historial.push({
+    id: uid('h'),
+    wineId: w.id,
+    nombre: w.nombre,
+    bodega: w.bodega,
+    tipo: w.tipo,
+    categoria: w.categoria,
+    anio: w.anio,
+    pais: w.pais,
+    denominacionOrigen: w.denominacionOrigen,
+    fecha: Date.now(),
+    valoracion,
+    notas
+  });
+
+  await saveWines();
+  await saveHistorial();
+  closeModal();
+  render();
+}
+
+function closeModal(){
+  document.getElementById('modalRoot').innerHTML = '';
+  editingId = null;
+  pouringId = null;
+}
+
+async function saveWine(){
+  const nombre = document.getElementById('f-nombre').value.trim();
+  if(!nombre){
+    document.getElementById('f-nombre').focus();
+    return;
+  }
+  const data = {
+    nombre,
+    bodega: document.getElementById('f-bodega').value.trim(),
+    anio: document.getElementById('f-anio').value ? Number(document.getElementById('f-anio').value) : null,
+    pais: document.getElementById('f-pais').value.trim(),
+    denominacionOrigen: document.getElementById('f-do').value.trim(),
+    tipo: document.getElementById('f-tipo').value,
+    categoria: document.getElementById('f-categoria').value,
+    cantidad: document.getElementById('f-cantidad').value !== '' ? Math.max(Number(document.getElementById('f-cantidad').value),0) : 1,
+    precioCompra: document.getElementById('f-precio').value ? Number(document.getElementById('f-precio').value) : null,
+    valorActual: document.getElementById('f-valor').value ? Number(document.getElementById('f-valor').value) : null,
+    notasCata: document.getElementById('f-notas').value.trim()
+  };
+  if(editingId){
+    const idx = wines.findIndex(w=>w.id===editingId);
+    wines[idx] = {...wines[idx], ...data};
+  }else{
+    wines.push({id: uid('w'), creado: Date.now(), ...data});
+  }
+  await saveWines();
+  closeModal();
+  render();
+}
+
+document.getElementById('addBtn').addEventListener('click', ()=> openModal(null));
+document.getElementById('searchInput').addEventListener('input', render);
+document.getElementById('sortSelect').addEventListener('change', render);
+document.getElementById('qtyFilter').addEventListener('change', render);
+document.getElementById('yearFilter').addEventListener('change', ()=>{
+  activeYearFilter = document.getElementById('yearFilter').value;
+  render();
+});
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    currentView = btn.dataset.view;
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b===btn));
+    render();
+  });
+});
+
+loadData();
+</script>
+</body>
+</html>
